@@ -1,6 +1,7 @@
 # ── 构建阶段 ─────────────────────────────────────────────────────────────────
-# 用 1-bookworm 跟踪最新 Rust 1.x，避免 Cargo.lock 中依赖的 MSRV 超过工具链版本
-FROM rust:1-bookworm AS builder
+# 固定 1.92：Rust 1.93 起 never-type 回退变更会让 sqlx 0.7.4 内部类型推断失败；
+# 同时该版本仍满足 Cargo.lock 中依赖的 MSRV。
+FROM rust:1.92-bookworm AS builder
 
 WORKDIR /build
 
