@@ -211,23 +211,25 @@ pub async fn stats_detailed(
 ) -> impl IntoResponse {
     auth!(state, headers);
     let db = &state.db;
-    let subscribers = db.count_subscribers().await.unwrap_or(0);
-    let total_users = db.count_total_users().await.unwrap_or(0);
-    let today_new = db.count_today_new_users().await.unwrap_or(0);
-    let today_codes = db.count_today_codes().await.unwrap_or(0);
-    let used = db.count_used_codes().await.unwrap_or(0);
-    let expired = db.count_expired_codes().await.unwrap_or(0);
-    let total_codes = db.count_codes().await.unwrap_or(0);
-    Json(DetailedStats {
-        total_subscribers: subscribers,
-        total_users,
-        today_new_users: today_new,
-        today_codes,
-        used_codes: used,
-        expired_codes: expired,
-        total_codes,
-    })
-    .into_response()
+    let stats = async {
+        Ok::<_, storage::StorageError>(DetailedStats {
+            total_subscribers: db.count_subscribers().await?,
+            total_users: db.count_total_users().await?,
+            today_new_users: db.count_today_new_users().await?,
+            today_codes: db.count_today_codes().await?,
+            used_codes: db.count_used_codes().await?,
+            expired_codes: db.count_expired_codes().await?,
+            total_codes: db.count_codes().await?,
+        })
+    }
+    .await;
+    match stats {
+        Ok(stats) => Json(stats).into_response(),
+        Err(e) => {
+            tracing::error!("admin detailed stats: {e}");
+            (StatusCode::INTERNAL_SERVER_ERROR, "db error").into_response()
+        }
+    }
 }
 
 pub async fn codes_list(
