@@ -815,6 +815,7 @@ var currentRoute = null;
 var curPage = 1;
 var codePage = 1;
 var codesFiltered = null;
+var codesRequest = 0;
 var configLoaded = false;
 
 function $(id) { return document.getElementById(id); }
@@ -1352,12 +1353,14 @@ function renderCodeRows(tbody, codes) {
 }
 
 async function loadCodes() {
+  var request = ++codesRequest;
   var tbody = $('codes-tbody');
   tbody.setAttribute('aria-busy', 'true');
   skeletonRows(tbody, 6, 5);
   $('codes-prev-btn').disabled = true;
   $('codes-next-btn').disabled = true;
   var r = await apiFetch('/admin/codes?page=' + codePage + '&size=' + codePageSize);
+  if (request !== codesRequest) return;
   tbody.removeAttribute('aria-busy');
   if (!r) {
     tbody.replaceChildren(errorRow(6, '验证记录加载失败', loadCodes));
@@ -1393,12 +1396,14 @@ async function viewUserCodes(openid) {
 
 async function renderCodesForUser() {
   if (!codesFiltered) { clearCodesFilter(); return; }
+  var request = ++codesRequest;
   var tbody = $('codes-tbody');
   tbody.setAttribute('aria-busy', 'true');
   skeletonRows(tbody, 6, 3);
   $('codes-prev-btn').disabled = true;
   $('codes-next-btn').disabled = true;
   var r = await apiFetch('/admin/users/' + encodeURIComponent(codesFiltered) + '/codes');
+  if (request !== codesRequest) return;
   tbody.removeAttribute('aria-busy');
   if (!r) {
     tbody.replaceChildren(errorRow(6, '验证记录加载失败', renderCodesForUser));
@@ -1411,10 +1416,14 @@ async function renderCodesForUser() {
   $('codes-total-info').textContent = '共 ' + r.length + ' 条';
 }
 
-function clearCodesFilter() {
+function resetCodesFilter() {
   codesFiltered = null;
   $('codes-filter-bar').hidden = true;
   $('codes-filter-id').textContent = '';
+}
+
+function clearCodesFilter() {
+  resetCodesFilter();
   codePage = 1;
   loadCodes();
 }
@@ -1516,8 +1525,16 @@ async function testVerification() {
 
 // ── 系统状态 ──────────────────────────────────────────────────────
 async function loadHealth() {
-  var r = await apiFetch('/admin/health');
-  if (!r) return;
+  var r;
+  try {
+    r = await apiFetch('/admin/health');
+  } catch (err) {
+    r = null;
+  }
+  if (!r) {
+    if (token) toast('系统状态加载失败，请重试', 'err');
+    return;
+  }
   var s = r.uptime_seconds;
   var d = Math.floor(s / 86400);
   var h = Math.floor((s % 86400) / 3600);
@@ -1546,9 +1563,12 @@ function bindEvents() {
   });
   window.addEventListener('hashchange', rout);
   $('nav-codes').addEventListener('click', function () {
-    codesFiltered = null;
-    $('codes-filter-bar').hidden = true;
-    $('codes-filter-id').textContent = '';
+    if (currentRoute === 'codes') {
+      if (codesFiltered) clearCodesFilter();
+      closeDrawer();
+    } else {
+      resetCodesFilter();
+    }
   });
 
   $('user-search-form').addEventListener('submit', searchUsers);
@@ -1573,8 +1593,11 @@ function bindEvents() {
   $('verify-btn').addEventListener('click', testVerification);
   $('refresh-health-btn').addEventListener('click', async function () {
     var done = busy($('refresh-health-btn'), '刷新中…');
-    await loadHealth();
-    done();
+    try {
+      await loadHealth();
+    } finally {
+      done();
+    }
   });
 }
 
