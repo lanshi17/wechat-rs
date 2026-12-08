@@ -9,24 +9,25 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
 <style>
   /* ── 设计令牌（测量值，勿按直觉修改） ───────────────────────────────── */
   :root {
-    --canvas:    #f9fafd;
+    --canvas:    #f3f6f4;
     --surface:   #ffffff;
-    --line-100:  #e6e9ef; /* 卡片描边 */
-    --line-200:  #dee2e9; /* 分隔线 */
-    --line-300:  #d1d7e2; /* 描边按钮、输入框 */
-    --n-150:     #f2f4f8;
-    --n-450:     #666f80;
-    --n-550:     #596273;
-    --n-700:     #535b6b;
-    --n-900:     #111317;
-    --n-950:     #0b0c0f;
-    --primary:   #5b58ff; /* 唯一强调色，仅作信号 */
-    --tooltip:   #1d2129;
-    --success:   #0da740; /* 功能状态：确认成功 */
-    --danger:    #d92d20; /* 功能状态：报告错误 */
+    --line-100:  #dce6df;
+    --line-200:  #d1dfd6;
+    --line-300:  #a7bcb0;
+    --n-150:     #edf3ef;
+    --n-450:     #556a60;
+    --n-550:     #475d53;
+    --n-700:     #334e42;
+    --n-900:     #19362a;
+    --n-950:     #112b21;
+    --primary:   #096844;
+    --primary-soft: #dbeee3;
+    --tooltip:   #15382b;
+    --success:   #08764a;
+    --danger:    #b32622;
     --r-pill:    999px;
-    --r-card:    18px;
-    --r-panel:   24px;
+    --r-card:    12px;
+    --r-panel:   14px;
     --r-deco:    12px;
     --r-tip:     6px;
     --r-field:   10px;
@@ -85,11 +86,11 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
   }
   .brand-mark svg { width: 20px; height: 20px; }
 
-  /* ── 应用骨架：272px 侧栏 + 84px 顶栏 ───────────────────────────── */
+  /* ── 应用骨架 ───────────────────────────────────────────────────── */
   .app { display: none; height: 100vh; height: 100dvh; }
   body.is-logged-in .app { display: flex; }
   .sidebar {
-    width: 272px; flex-shrink: 0; background: var(--canvas);
+    width: 248px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--line-100);
     display: flex; flex-direction: column;
   }
   .sidebar-brand { height: 84px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 24px; border-bottom: 1px solid var(--line-100); }
@@ -103,14 +104,15 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .sidebar-nav { flex: 1; min-height: 0; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 4px; }
+  .nav-group { margin: 12px 8px 3px; color: var(--n-450); font-size: 12px; font-weight: 600; }
   .nav-row {
     position: relative; display: flex; align-items: center; height: 36px; padding-left: 40px;
-    border-radius: var(--r-pill); color: var(--n-950);
+    border-radius: var(--r-field); color: var(--n-700); flex: 0 0 auto;
     font-size: 14px; line-height: 20px; letter-spacing: .4px;
     transition: background-color 150ms, font-weight 150ms;
   }
-  .nav-row:hover, .nav-row.active { background: var(--n-150); font-weight: 500; }
-  .nav-row.active { background: var(--line-100); }
+  .nav-row:hover { background: var(--n-150); }
+  .nav-row.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
   .nav-ico { position: absolute; left: 8px; top: 0; width: 20px; height: 36px; display: flex; align-items: center; justify-content: center; }
   .nav-ico svg { width: 20px; height: 20px; }
   .nav-row > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -118,11 +120,12 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
 
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; }
   .topbar {
-    position: sticky; top: 0; z-index: 500; height: 84px; flex-shrink: 0;
+    position: sticky; top: 0; z-index: 500; height: 64px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: flex-end; gap: 16px;
     padding: 0 24px; background: var(--canvas); border-bottom: 1px solid var(--line-100);
   }
-  #drawer-toggle { margin-right: auto; display: none; }
+  #drawer-toggle { display: none; }
+  .topbar-label { margin-right: auto; color: var(--n-550); font-size: 13px; font-weight: 600; }
   .icon-btn {
     width: 44px; height: 44px; border-radius: var(--r-pill);
     display: inline-flex; align-items: center; justify-content: center;
@@ -134,9 +137,9 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
   .content { width: 100%; max-width: 1440px; margin: 0 auto; padding: 28px 32px 48px; }
   .page { display: none; }
   .page.active { display: block; }
-  .page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line-100); }
-  .page-head h1 { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: .5px; }
-  .page-head p { margin-top: 0; font-size: 14px; line-height: 20px; color: var(--n-550); text-align: right; }
+  .page-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  .page-head h1 { font-size: 29px; line-height: 38px; font-weight: 700; }
+  .page-head p { margin-top: 4px; color: var(--n-550); }
   .panels { display: flex; flex-direction: column; gap: 12px; }
 
   /* ── 面板 ───────────────────────────────────────────────────────── */
@@ -151,20 +154,18 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
   .panel-actions { margin-top: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 
   /* ── 数据卡片 ───────────────────────────────────────────────────── */
-  .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   @media (min-width: 1024px) {
     .stat-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .stat-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .stat-card {
     border: 1px solid var(--line-100); border-radius: var(--r-card); padding: 24px; background: var(--surface);
-    transition: transform 250ms, box-shadow 250ms;
   }
-  .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
   .stat-label { font-size: 12px; line-height: 16px; color: var(--n-450); }
   .stat-value {
-    margin-top: 8px; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-    font-size: 28px; line-height: 36px; letter-spacing: -.24px;
+    margin-top: 8px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+    font-size: 30px; line-height: 36px; font-weight: 650; letter-spacing: -.4px;
   }
   .stat-value--sm { font-size: 18px; line-height: 28px; }
   .stat-sub { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--n-450); }
@@ -177,7 +178,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
     white-space: nowrap; transition: opacity 150ms, background-color 150ms, border-color 150ms;
   }
   .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
-  .btn-primary { background: var(--n-950); color: #fff; }
+  .btn-primary { background: var(--primary); color: #fff; }
   .btn-primary:hover { opacity: .9; }
   .btn-outline { border: 1px solid var(--line-300); color: var(--n-900); background: var(--surface); }
   .btn-outline:hover { border-color: #c9cfdb; }
@@ -374,8 +375,43 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
     .pagination { justify-content: center; flex-wrap: wrap; }
     .total-info { margin-left: 0; flex-basis: 100%; text-align: center; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .stat-card:hover { transform: none; }
+  .overview-banner {
+    background: #123c2e; color: #f1fff7; border-radius: var(--r-panel); padding: 26px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  .overview-banner h2 { font-size: 20px; line-height: 28px; margin-bottom: 5px; }
+  .overview-banner p { color: #c7e1d5; }
+  .overview-banner .btn { color: var(--primary); }
+  .overview-banner a:focus-visible { outline-color: #f1fff7; }
+  .overview-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
+  .overview-subhead, .monitor-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+  .overview-subhead { justify-content: space-between; }
+  .overview-subhead h2 { font-size: 16px; }
+  .workflow-list { list-style: none; }
+  .workflow-list li + li { border-top: 1px solid var(--line-100); }
+  .workflow-link { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 0; }
+  .workflow-link strong, .workflow-link small { display: block; }
+  .workflow-link small { color: var(--n-450); margin-top: 4px; }
+  .workflow-link:hover strong, .workflow-link > span { color: var(--primary); }
+  .endpoint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  .endpoint code { flex: 1 1 15rem; padding: 10px 12px; }
+  .section-status { color: var(--n-550); font-size: 13px; }
+  .monitor-toolbar select { width: auto; }
+  .monitor-events { list-style: none; border-top: 1px solid var(--line-100); margin-top: 12px; }
+  .monitor-event { display: grid; grid-template-columns: 9rem 1fr; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line-100); }
+  .monitor-event p { grid-column: 2; overflow-wrap: anywhere; }
+  .monitor-event time, .monitor-event small { color: var(--n-450); font-size: 12px; }
+  .chip-warn .dot { background: #936008; }
+  @media (max-width: 760px) {
+    .overview-layout { grid-template-columns: minmax(0, 1fr); }
+    .overview-banner { padding: 20px; }
+  }
+  @media (max-width: 520px) {
+    .stat-card { padding: 14px; }
+    .stat-value { font-size: 24px; line-height: 30px; }
+    .stat-value--sm { font-size: 16px; line-height: 24px; }
+    .monitor-event { grid-template-columns: minmax(0, 1fr); }
+    .monitor-event p { grid-column: auto; }
   }
 </style>
 </head>
@@ -426,6 +462,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
       </div>
     </div>
     <nav class="sidebar-nav" aria-label="管理导航">
+      <span class="nav-group" aria-hidden="true">公众号</span>
       <a class="nav-row active" href="#overview" id="nav-overview" aria-current="page">
         <span class="nav-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -435,7 +472,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             <path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>
           </svg>
         </span>
-        <span>概览</span>
+        <span>工作台</span>
       </a>
       <a class="nav-row" href="#config" id="nav-config">
         <span class="nav-ico" aria-hidden="true">
@@ -444,8 +481,9 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0z"/>
           </svg>
         </span>
-        <span>微信配置</span>
+        <span>公众号接入</span>
       </a>
+      <span class="nav-group" aria-hidden="true">用户与核销</span>
       <a class="nav-row" href="#users" id="nav-users">
         <span class="nav-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -454,7 +492,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>
         </span>
-        <span>用户管理</span>
+        <span>关注用户</span>
       </a>
       <a class="nav-row" href="#codes" id="nav-codes">
         <span class="nav-ico" aria-hidden="true">
@@ -464,8 +502,9 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             <path d="M12.5 11.5l-4 4l1.5 1.5"/>
           </svg>
         </span>
-        <span>验证日志</span>
+        <span>验证码日志</span>
       </a>
+      <span class="nav-group" aria-hidden="true">服务运维</span>
       <a class="nav-row" href="#security" id="nav-security">
         <span class="nav-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -481,7 +520,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             <path d="M3 12h4l3 8l4 -16l3 8h4"/>
           </svg>
         </span>
-        <span>系统状态</span>
+        <span>运行监控</span>
       </a>
     </nav>
     <div class="sidebar-footer mono" id="sidebar-footer">__VERSION__</div>
@@ -496,6 +535,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
           <path d="M4 18l16 0"/>
         </svg>
       </button>
+      <span class="topbar-label">微信公众号服务</span>
       <button type="button" id="logout-btn" class="btn btn-outline">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2"/>
@@ -511,11 +551,19 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
       <!-- 概览 -->
       <div class="page active" id="page-overview">
         <header class="page-head">
-          <h1>数据概览</h1>
-          <p>公众号实时订阅数据与验证码使用情况</p>
+          <div><h1>工作台</h1><p>查看关注与验证码用量，完成接入配置或排查运行问题。</p></div>
         </header>
         <div class="panels">
-          <div class="stat-grid stat-grid-4">
+          <section class="overview-banner" aria-labelledby="overview-integration">
+            <div><h2 id="overview-integration">公众号接入</h2><p id="overview-config-state" role="status">正在读取回调配置…</p></div>
+            <a class="btn btn-outline" href="#config">打开接入配置 <span aria-hidden="true">↗</span></a>
+          </section>
+          <div class="overview-subhead">
+            <h2 id="overview-stats-heading">业务概览</h2>
+            <button type="button" class="btn btn-outline" id="refresh-overview-btn">刷新数据</button>
+          </div>
+          <p class="section-status" id="overview-stats-status" role="status">正在加载业务数据…</p>
+          <div class="stat-grid stat-grid-4" id="overview-stats" role="group" aria-labelledby="overview-stats-heading" aria-busy="true">
             <div class="stat-card">
               <div class="stat-label">当前关注人数</div>
               <div class="stat-value" id="stat-total">—</div>
@@ -534,37 +582,52 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             <div class="stat-card">
               <div class="stat-label">验证码总计</div>
               <div class="stat-value" id="stat-total-codes">—</div>
-              <div class="stat-sub"><span id="stat-used-codes">0</span> 已使用 · <span id="stat-expired-codes">0</span> 已过期</div>
+              <div class="stat-sub"><span id="stat-used-codes">—</span> 已使用 · <span id="stat-expired-codes">—</span> 已过期</div>
             </div>
           </div>
-          <section class="panel">
-            <div class="panel-head"><h2>快速入门</h2></div>
-            <ol class="step-list">
-              <li class="step">
-                <span class="step-num" aria-hidden="true">1</span>
-                <div class="step-body"><p>在「微信配置」中填写 Token、AppID、AppSecret 并保存</p></div>
-              </li>
-              <li class="step">
-                <span class="step-num" aria-hidden="true">2</span>
-                <div class="step-body"><p>在微信公众平台后台将服务器地址配置为 <code class="code-chip" id="guide-url">https://your-domain.com/wx</code></p></div>
-              </li>
-              <li class="step">
-                <span class="step-num" aria-hidden="true">3</span>
-                <div class="step-body"><p>用户关注后将自动写入用户表，可在「用户管理」中查看与搜索</p></div>
-              </li>
-            </ol>
-          </section>
+          <div class="overview-layout">
+            <section class="panel" aria-labelledby="overview-workflows">
+              <div class="panel-head"><h2 id="overview-workflows">常用操作</h2></div>
+              <ul class="workflow-list" role="list">
+                <li><a class="workflow-link" href="#users"><div><strong>查询关注用户</strong><small>按 OpenID 搜索，查看该用户的验证码记录</small></div><span aria-hidden="true">↗</span></a></li>
+                <li><a class="workflow-link" id="overview-codes-link" href="#codes"><div><strong>核对验证码记录</strong><small>区分有效、已使用和已过期的验证码</small></div><span aria-hidden="true">↗</span></a></li>
+                <li><a class="workflow-link" href="#health"><div><strong>排查运行问题</strong><small>查看 HTTP 指标、存储状态与最近事件</small></div><span aria-hidden="true">↗</span></a></li>
+              </ul>
+            </section>
+            <section class="panel" aria-labelledby="overview-flow">
+              <div class="panel-head"><h2 id="overview-flow">验证码如何流转</h2></div>
+              <ol class="step-list" role="list">
+                <li class="step"><span class="step-num" aria-hidden="true">1</span><div class="step-body"><strong>接收公众号消息</strong><p>微信将关注、消息和菜单事件发往 <code class="code-chip">/wx</code>。</p></div></li>
+                <li class="step"><span class="step-num" aria-hidden="true">2</span><div class="step-body"><strong>发放验证码</strong><p>发送「验证码」或点击相应菜单，获取 6 位验证码。</p></div></li>
+                <li class="step"><span class="step-num" aria-hidden="true">3</span><div class="step-body"><strong>上游单次核销</strong><p>持服务令牌查询验证码，成功后不能再次使用。</p></div></li>
+              </ol>
+            </section>
+          </div>
         </div>
       </div>
 
       <!-- 微信配置 -->
       <div class="page" id="page-config">
         <header class="page-head">
-          <h1>微信配置</h1>
-          <p>公众号接入参数，保存后实时生效，无需重启服务</p>
+          <div><h1>公众号接入</h1><p>配置微信回调、接入凭证、关注回复与验证码菜单。</p></div>
         </header>
         <div class="panels">
-          <section class="panel">
+          <section class="panel" aria-labelledby="callback-heading">
+            <div class="panel-head"><h2 id="callback-heading">微信服务器回调</h2></div>
+            <p class="panel-note">复制当前访问域名的回调地址，填入微信公众平台的服务器配置。保存 Token 后，可测试本服务的明文签名；通过不代表微信已完成接入或加密验证。</p>
+            <div class="endpoint">
+              <code class="code-chip" id="guide-url"></code>
+              <button type="button" class="btn btn-outline" id="copy-callback-btn">复制地址</button>
+              <button type="button" class="btn btn-outline" id="verify-btn">测试明文签名</button>
+            </div>
+            <p class="section-status" id="callback-copy-status" role="status"></p>
+            <div class="result-panel" id="verify-result" hidden><pre id="verify-pre" class="result-pre" role="status"></pre></div>
+          </section>
+          <div class="panel panel-compact filter-bar" id="config-load-status">
+            <span class="section-status" id="config-load-message" role="status">正在读取已保存配置…</span>
+            <button type="button" class="btn btn-outline" id="retry-config-btn" hidden>重试读取</button>
+          </div>
+          <section class="panel" data-config-fields inert>
             <div class="panel-head"><h2>站点设置</h2></div>
             <div class="form-grid">
               <div class="field">
@@ -579,7 +642,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
               </div>
             </div>
           </section>
-          <section class="panel">
+          <section class="panel" data-config-fields inert>
             <div class="panel-head"><h2>接入参数</h2></div>
             <div class="form-grid">
               <div class="field">
@@ -612,7 +675,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
               </div>
             </div>
           </section>
-          <section class="panel">
+          <section class="panel" data-config-fields inert>
             <div class="panel-head"><h2>消息设置</h2></div>
             <div class="field">
               <label for="cfg-welcome">关注欢迎语</label>
@@ -620,7 +683,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             </div>
           </section>
           <div class="panel save-bar">
-            <button type="button" class="btn btn-primary" id="save-config-btn">保存配置</button>
+            <button type="button" class="btn btn-primary" id="save-config-btn" disabled>保存配置</button>
             <span class="status-msg" id="config-status" role="status" aria-live="polite" hidden>
               <span class="dot" aria-hidden="true"></span><span class="msg"></span>
             </span>
@@ -630,7 +693,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             <p class="panel-note">点击按钮将在公众号底部创建「获取验证码」菜单。用户点击后自动生成 6 位验证码并回复。</p>
             <p class="panel-note muted">需先保存正确的 AppID 和 AppSecret，菜单创建后约 1 分钟生效（或取消关注后重新关注立即生效）。</p>
             <div class="panel-actions">
-              <button type="button" class="btn btn-primary" id="create-menu-btn">创建菜单</button>
+              <button type="button" class="btn btn-primary" id="create-menu-btn" disabled>创建菜单</button>
             </div>
             <div class="menu-result" id="menu-result" role="status" aria-live="polite"></div>
           </section>
@@ -640,8 +703,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
       <!-- 用户管理 -->
       <div class="page" id="page-users">
         <header class="page-head">
-          <h1>用户管理</h1>
-          <p>已关注用户列表，取关用户已软删除（subscribe=false）</p>
+          <div><h1>关注用户</h1><p>查询关注记录，或按 OpenID 查看该用户的验证码日志。</p></div>
         </header>
         <div class="panels">
           <section class="panel panel-compact">
@@ -679,8 +741,7 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
       <!-- 验证日志 -->
       <div class="page" id="page-codes">
         <header class="page-head">
-          <h1>验证日志</h1>
-          <p>所有验证码生成记录，包含已使用、未使用和已过期的验证码</p>
+          <div><h1>验证码日志</h1><p>查看发放记录、核销状态与有效期限。</p></div>
         </header>
         <div class="panels">
           <section class="panel panel-compact filter-bar" id="codes-filter-bar" hidden>
@@ -742,14 +803,10 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             </form>
           </section>
           <section class="panel">
-            <div class="panel-head"><h2>接口验证</h2></div>
-            <p class="panel-note">测试微信服务器验证接口（GET /wx），验证 Token 配置是否正确。</p>
-            <div class="panel-actions">
-              <button type="button" class="btn btn-outline" id="verify-btn">发送验证请求</button>
-            </div>
-            <div class="result-panel" id="verify-result" hidden>
-              <pre id="verify-pre" class="result-pre"></pre>
-            </div>
+            <div class="panel-head"><h2>上游接口</h2></div>
+            <p class="panel-note">由服务端配置访问令牌。令牌不在此页面展示，也不要放入浏览器端代码。</p>
+            <div class="kv"><span class="k">单次核销</span><code class="v">GET /api/wechat/user</code></div>
+            <div class="kv"><span class="k">用户列表</span><code class="v">GET /users</code></div>
           </section>
         </div>
       </div>
@@ -757,8 +814,8 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
       <!-- 系统状态 -->
       <div class="page" id="page-health">
         <header class="page-head">
-          <h1>系统状态</h1>
-          <p>服务器运行状态与资源监控</p>
+          <div><h1>运行监控</h1><p>查看服务存储、HTTP 请求指标与最近的监控事件。</p></div>
+          <button type="button" class="btn btn-outline" id="refresh-health-btn">刷新状态</button>
         </header>
         <div class="panels">
           <div class="stat-grid stat-grid-3">
@@ -778,15 +835,38 @@ pub const ADMIN_HTML: &str = r##"<!DOCTYPE html>
             </div>
           </div>
           <section class="panel">
-            <div class="panel-head">
-              <h2>服务信息</h2>
-              <button type="button" class="btn btn-outline" id="refresh-health-btn">刷新状态</button>
-            </div>
+            <div class="panel-head"><h2>服务信息</h2></div>
             <div class="kv"><span class="k">服务版本</span><span class="v">__VERSION__</span></div>
-            <div class="kv"><span class="k">监听端口</span><span class="v">3317</span></div>
             <div class="kv"><span class="k">域名</span><span class="v" id="health-domain">—</span></div>
-            <div class="kv"><span class="k">数据库</span><span class="v" id="health-db-addr">—</span></div>
             <div class="kv"><span class="k">数据库连接池</span><span class="v" id="health-db-conns">—</span></div>
+          </section>
+          <section class="panel" aria-labelledby="monitor-metrics-heading">
+            <div class="panel-head"><h2 id="monitor-metrics-heading">HTTP 请求指标</h2></div>
+            <p class="section-status" id="monitor-status" role="status">正在读取监控快照…</p>
+            <div class="kv"><span class="k">请求量 / 错误率</span><span class="v" id="monitor-traffic">—</span></div>
+            <div class="kv"><span class="k">每秒请求 / 活跃请求</span><span class="v" id="monitor-rate">—</span></div>
+            <div class="kv"><span class="k">P95 / P99 耗时</span><span class="v" id="monitor-latency">—</span></div>
+            <div class="kv"><span class="k">CPU 使用率</span><span class="v" id="monitor-cpu">—</span></div>
+          </section>
+          <section class="panel" aria-labelledby="monitor-events-heading">
+            <div class="panel-head"><h2 id="monitor-events-heading">最近事件</h2></div>
+            <div class="monitor-toolbar">
+              <label for="monitor-level">事件级别</label>
+              <select class="input" id="monitor-level">
+                <option value="all">全部级别</option>
+                <option value="info">信息</option>
+                <option value="warn">警告</option>
+                <option value="error">错误</option>
+                <option value="critical">严重</option>
+              </select>
+            </div>
+            <p class="section-status" id="monitor-events-status" role="status"></p>
+            <ol class="monitor-events" id="monitor-events" aria-labelledby="monitor-events-heading" role="list" hidden></ol>
+          </section>
+          <section class="panel" aria-labelledby="monitor-alert-heading">
+            <div class="panel-head"><h2 id="monitor-alert-heading">通知联调</h2></div>
+            <p class="panel-note">触发一条测试事件，并按部署中的级别和通知通道配置处理。提交成功不代表邮件、短信或 Webhook 已送达。</p>
+            <div class="panel-actions"><button type="button" class="btn btn-outline" id="test-alert-btn">触发测试告警</button><span class="section-status" id="test-alert-status" role="status"></span></div>
           </section>
         </div>
       </div>
@@ -817,6 +897,9 @@ var codePage = 1;
 var codesFiltered = null;
 var codesRequest = 0;
 var configLoaded = false;
+var configLoading = false;
+var monitorEvents = null;
+var monitorRequest = 0;
 
 function $(id) { return document.getElementById(id); }
 
@@ -943,6 +1026,14 @@ async function apiFetch(path) {
   return r.json();
 }
 
+async function dashboardFetch(path) {
+  try {
+    return await apiFetch(path);
+  } catch (err) {
+    return null;
+  }
+}
+
 function fmtDate(s) {
   if (!s) return '—';
   return new Date(s).toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -993,7 +1084,7 @@ function rout() {
 
   if (name === 'users') { curPage = 1; loadUsers(); }
   else if (name === 'codes') { if (codesFiltered) renderCodesForUser(); else { codePage = 1; loadCodes(); } }
-  else if (name === 'health') loadHealth();
+  else if (name === 'health') refreshHealth();
   else if (name === 'overview') loadDetailedStats();
   else if (name === 'config') { if (!configLoaded) loadConfig(); }
 }
@@ -1017,6 +1108,7 @@ async function testToken() {
 
 function showApp() {
   document.body.classList.add('is-logged-in');
+  $('guide-url').textContent = new URL('/wx', location.origin).href;
   loadConfig();
   ensureRoute();
 }
@@ -1057,20 +1149,54 @@ function logout() {
 
 // ── 概览 ──────────────────────────────────────────────────────────
 async function loadDetailedStats() {
-  var r = await apiFetch('/admin/stats/detailed');
-  if (!r) return;
-  $('stat-total').textContent = r.total_subscribers.toLocaleString();
-  $('stat-today-new').textContent = r.today_new_users.toLocaleString();
-  $('stat-today-codes').textContent = r.today_codes.toLocaleString();
-  $('stat-total-codes').textContent = r.total_codes.toLocaleString();
-  $('stat-used-codes').textContent = r.used_codes.toLocaleString();
-  $('stat-expired-codes').textContent = r.expired_codes.toLocaleString();
+  var btn = $('refresh-overview-btn');
+  if (btn.disabled) return;
+  var done = busy(btn, '刷新中…');
+  var status = $('overview-stats-status');
+  var grid = $('overview-stats');
+  grid.setAttribute('aria-busy', 'true');
+  status.textContent = '正在加载业务数据…';
+  try {
+    var r = await dashboardFetch('/admin/stats/detailed');
+    if (!r) {
+      status.textContent = '业务数据读取失败，请刷新重试。';
+      return;
+    }
+    $('stat-total').textContent = r.total_subscribers.toLocaleString();
+    $('stat-today-new').textContent = r.today_new_users.toLocaleString();
+    $('stat-today-codes').textContent = r.today_codes.toLocaleString();
+    $('stat-total-codes').textContent = r.total_codes.toLocaleString();
+    $('stat-used-codes').textContent = r.used_codes.toLocaleString();
+    $('stat-expired-codes').textContent = r.expired_codes.toLocaleString();
+    status.textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN');
+  } finally {
+    grid.removeAttribute('aria-busy');
+    done();
+  }
 }
 
 // ── 配置 ──────────────────────────────────────────────────────────
 async function loadConfig() {
-  var r = await apiFetch('/admin/config');
-  if (!r) return;
+  if (configLoading) return;
+  configLoading = true;
+  var retry = $('retry-config-btn');
+  var loadStatus = $('config-load-status');
+  loadStatus.hidden = false;
+  retry.hidden = true;
+  $('config-load-message').textContent = '正在读取已保存配置…';
+  $('save-config-btn').disabled = true;
+  $('create-menu-btn').disabled = true;
+  var fields = document.querySelectorAll('[data-config-fields]');
+  fields.forEach(function (section) { section.inert = true; });
+  var r = await dashboardFetch('/admin/config');
+  configLoading = false;
+  if (!r) {
+    configLoaded = false;
+    $('overview-config-state').textContent = '无法读取已保存的回调配置。';
+    $('config-load-message').textContent = '配置读取失败。请重试后再修改。';
+    retry.hidden = false;
+    return;
+  }
   configLoaded = true;
   $('cfg-token').value = r.wechat_token;
   $('cfg-appid').value = r.wechat_appid;
@@ -1087,7 +1213,13 @@ async function loadConfig() {
   $('brand-domain').textContent = r.domain || '—';
   $('login-subtitle').textContent = '管理员登录 · ' + (r.domain || '');
   $('health-domain').textContent = r.domain || '—';
-  $('guide-url').textContent = 'https://' + (r.domain || 'your-domain.com') + '/wx';
+  $('overview-config-state').textContent = r.wechat_token
+    ? '已保存回调 Token，可测试签名或调整接入设置。'
+    : '尚未设置回调 Token。配置并保存后即可测试签名。';
+  loadStatus.hidden = true;
+  fields.forEach(function (section) { section.inert = false; });
+  $('save-config-btn').disabled = false;
+  $('create-menu-btn').disabled = false;
 }
 
 async function saveConfig() {
@@ -1111,6 +1243,8 @@ async function saveConfig() {
     });
     done();
     if (r.ok) {
+      $('cfg-appsecret').value = '';
+      $('cfg-aeskey').value = '';
       showStatus(status, '配置已保存');
       toast('配置已保存', 'ok');
       await loadConfig();
@@ -1482,9 +1616,13 @@ async function testVerification() {
   var done = busy($('verify-btn'), '请求中…');
   try {
     var cfg = await apiFetch('/admin/config');
-    if (!cfg || !cfg.wechat_token) {
-      pre.textContent = '请先在「微信配置」中保存 Token，再进行验证。';
-      toast('请先配置 Token', 'err');
+    if (!cfg) {
+      pre.textContent = '无法读取服务端配置，请重试。';
+      done();
+      return;
+    }
+    if (!cfg.wechat_token) {
+      pre.textContent = '请先保存 Token，再进行验证。';
       done();
       return;
     }
@@ -1499,12 +1637,7 @@ async function testVerification() {
     var status = r.status;
     var text = await r.text();
 
-    pre.textContent = '状态码: ' + status + '\n响应: ' + text +
-      '\n\n请求参数:\n  timestamp: ' + timestamp +
-      '\n  nonce: ' + nonce +
-      '\n  echostr: ' + echostr +
-      '\n  signature: ' + signature +
-      '\n  (SHA1 of 排序后: token + timestamp + nonce)\n\n';
+    pre.textContent = 'HTTP ' + status + '\n';
 
     if (status === 200 && text === echostr) {
       pre.textContent += '✓ 验证成功！签名匹配，echostr 已正确回传。';
@@ -1525,12 +1658,7 @@ async function testVerification() {
 
 // ── 系统状态 ──────────────────────────────────────────────────────
 async function loadHealth() {
-  var r;
-  try {
-    r = await apiFetch('/admin/health');
-  } catch (err) {
-    r = null;
-  }
+  var r = await dashboardFetch('/admin/health');
   if (!r) {
     if (token) toast('系统状态加载失败，请重试', 'err');
     return;
@@ -1544,8 +1672,91 @@ async function loadHealth() {
   $('health-memory-detail').textContent = '总计 ' + r.memory_total_mb + ' MB (' + (r.memory_total_mb ? Math.round(r.memory_used_mb / r.memory_total_mb * 100) : 0) + '%)';
   $('health-db').replaceChildren(statusChip(r.db_connected ? 'ok' : 'danger', r.db_connected ? '已连接' : '断开'));
   $('health-db-detail').textContent = r.db_connected ? '连接正常' : '未连接';
-  $('health-db-addr').textContent = r.db_connected ? 'PostgreSQL' : '—';
   $('health-db-conns').textContent = r.db_connections + ' 个连接';
+}
+
+async function refreshHealth() {
+  var btn = $('refresh-health-btn');
+  if (btn.disabled) return;
+  var done = busy(btn, '刷新中…');
+  try {
+    await Promise.all([loadHealth(), loadMonitor()]);
+  } finally {
+    done();
+  }
+}
+
+async function loadMonitor() {
+  var request = ++monitorRequest;
+  var status = $('monitor-status');
+  status.textContent = '正在读取监控快照…';
+  var r = await dashboardFetch('/admin/monitor');
+  if (request !== monitorRequest) return;
+  if (!r) {
+    status.textContent = monitorEvents === null ? '监控快照读取失败，请刷新重试。' : '刷新失败，下方保留上一次读取的数据。';
+    if (monitorEvents === null) $('monitor-events-status').textContent = '暂时无法读取事件。';
+    return;
+  }
+  var m = r.requests;
+  var samples = m.window_requests;
+  var percent = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 1 });
+  $('monitor-traffic').textContent = samples.toLocaleString() + ' 次 / ' + (samples ? percent.format(m.window_errors / samples) : '—');
+  $('monitor-rate').textContent = m.requests_per_second.toFixed(2) + ' 次/秒 / ' + m.active_requests.toLocaleString() + ' 个';
+  $('monitor-latency').textContent = samples ? m.p95_response_time_ms.toFixed(1) + ' / ' + m.p99_response_time_ms.toFixed(1) + ' ms' : '无请求样本';
+  $('monitor-cpu').textContent = percent.format(r.system.cpu_usage);
+  status.textContent = '最近 ' + m.window_secs + ' 秒 · 错误含 HTTP 4xx 与 5xx · 更新于 ' + new Date(r.system.timestamp).toLocaleTimeString('zh-CN');
+  monitorEvents = r.recent_events;
+  renderMonitorEvents();
+}
+
+function renderMonitorEvents() {
+  if (monitorEvents === null) return;
+  var level = $('monitor-level').value;
+  var labels = { info: ['ok', '信息'], warn: ['warn', '警告'], error: ['danger', '错误'], critical: ['danger', '严重'] };
+  var items = document.createDocumentFragment();
+  var count = 0;
+  for (var event of monitorEvents) {
+    if (level !== 'all' && level !== event.level) continue;
+    var row = document.createElement('li');
+    row.className = 'monitor-event';
+    var time = document.createElement('time');
+    time.dateTime = event.timestamp;
+    time.textContent = fmtDate(event.timestamp);
+    var meta = document.createElement('div');
+    var type = labels[event.level];
+    var category = document.createElement('small');
+    category.textContent = ' · ' + event.category;
+    meta.append(statusChip(type[0], type[1]), category);
+    var text = document.createElement('p');
+    text.textContent = event.message;
+    row.append(time, meta, text);
+    items.appendChild(row);
+    count++;
+  }
+  var list = $('monitor-events');
+  list.replaceChildren(items);
+  list.hidden = count === 0;
+  $('monitor-events-status').textContent = count ? '显示 ' + count + ' / ' + monitorEvents.length + ' 条最近事件' : (monitorEvents.length ? '没有符合筛选条件的事件。' : '本进程暂无监控事件。');
+}
+
+async function testAlert() {
+  var done = busy($('test-alert-btn'), '触发中…');
+  var status = $('test-alert-status');
+  status.textContent = '';
+  try {
+    var r = await fetch(BASE + '/admin/monitor/test-alert', { method: 'POST', headers: authH() });
+    if (r.status === 401) { logout(); return; }
+    if (!r.ok || !(await r.json()).success) {
+      status.textContent = '未能确认测试告警，重试前请检查事件列表。';
+      return;
+    }
+    status.textContent = '已触发测试事件；请在已配置的通道中确认是否收到。';
+    await loadMonitor();
+  } catch (err) {
+    status.textContent = '未能确认测试告警，重试前请检查事件列表。';
+  } finally {
+    done();
+  }
 }
 
 // ── 事件绑定与启动 ────────────────────────────────────────────────
@@ -1562,14 +1773,16 @@ function bindEvents() {
     if (e.key === 'Escape') closeDrawer();
   });
   window.addEventListener('hashchange', rout);
-  $('nav-codes').addEventListener('click', function () {
+  function openCodesLog() {
     if (currentRoute === 'codes') {
       if (codesFiltered) clearCodesFilter();
       closeDrawer();
     } else {
       resetCodesFilter();
     }
-  });
+  }
+  $('nav-codes').addEventListener('click', openCodesLog);
+  $('overview-codes-link').addEventListener('click', openCodesLog);
 
   $('user-search-form').addEventListener('submit', searchUsers);
   $('clear-search-btn').addEventListener('click', clearSearch);
@@ -1579,6 +1792,12 @@ function bindEvents() {
   $('codes-next-btn').addEventListener('click', codesNextPage);
   $('clear-filter-btn').addEventListener('click', clearCodesFilter);
 
+  $('refresh-overview-btn').addEventListener('click', loadDetailedStats);
+  $('retry-config-btn').addEventListener('click', loadConfig);
+  $('copy-callback-btn').addEventListener('click', async function () {
+    var copied = await copyText($('guide-url').textContent);
+    $('callback-copy-status').textContent = copied ? '已复制回调地址。' : '复制失败，请手动选中地址复制。';
+  });
   $('save-config-btn').addEventListener('click', saveConfig);
   $('create-menu-btn').addEventListener('click', createMenu);
   $('change-pw-form').addEventListener('submit', changePw);
@@ -1591,14 +1810,9 @@ function bindEvents() {
     if ($('new-pw2-err').textContent) validatePwFields();
   });
   $('verify-btn').addEventListener('click', testVerification);
-  $('refresh-health-btn').addEventListener('click', async function () {
-    var done = busy($('refresh-health-btn'), '刷新中…');
-    try {
-      await loadHealth();
-    } finally {
-      done();
-    }
-  });
+  $('refresh-health-btn').addEventListener('click', refreshHealth);
+  $('monitor-level').addEventListener('change', renderMonitorEvents);
+  $('test-alert-btn').addEventListener('click', testAlert);
 }
 
 function init() {
