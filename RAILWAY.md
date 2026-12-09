@@ -71,6 +71,42 @@ railway domain
 # 输出类似：https://wechat-rs-production.up.railway.app
 ```
 
+## ⚙️ 平台配置（IaC）
+
+构建与运行参数不再放在 `railway.toml`（Config as Code 将于 2027-01-01 弃用），而是声明在 `.railway/railway.ts`：
+
+```ts
+const wechatRs = service("wechat-rs", {
+  build: { buildEnvironment: "V3", builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
+  replicas: { "iad": 1 },
+  domains: ["auth.linxi.chat"],
+  deploy: {
+    startCommand: "wechat-rs",
+    healthcheckPath: "/api/monitor/status",
+    healthcheckTimeout: 100,
+    restartPolicyType: "ON_FAILURE",
+    restartPolicyMaxRetries: 10,
+  },
+});
+```
+
+首次使用（或新机器）先装 SDK，否则 `railway config *` 会报 "Railway TypeScript SDK is not installed"：
+
+```bash
+npm install          # 读取 package.json 里的 railway 依赖
+```
+
+修改平台参数后：
+
+```bash
+railway config plan    # 预览变更，不应有意外项
+railway config apply --yes
+```
+
+`railway config apply` 会直接创建一个新部署（Dockerfile 构建 + 健康检查），无需再跑 `railway up`。健康检查指向公开端点 `/api/monitor/status`，失败时按 `ON_FAILURE` 最多重试 10 次。
+
+> `.railway/` 与 `node_modules/` 已被 `.dockerignore` 排除，不会进入镜像构建上下文。
+
 ## 🔧 环境变量参考
 
 | 变量名 | 必填 | 说明 |

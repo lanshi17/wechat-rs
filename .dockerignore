@@ -5,3 +5,7 @@ config.toml
 .env
 Dockerfile.build
 **/*.rs.bk
+node_modules/
+.railway/
+package.json
+bun.lock

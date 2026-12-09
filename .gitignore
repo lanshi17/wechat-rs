@@ -33,3 +33,6 @@ rustc-ice-*.txt
 
 .qwen/
 .worktrees/
+
+# Railway IaC SDK (see .railway/railway.ts)
+node_modules/
